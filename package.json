@@ -1,0 +1,26 @@
+{
+  "name": "kachara-bazar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kachara Bazar - Smart Municipal Waste Management & Circular Eco-Reward Platform for Bhopal",
+  "workspaces": [
+    "client",
+    "server",
+    "api"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c green,cyan \"npm --workspace=server run dev\" \"npm --workspace=client run dev\"",
+    "dev:server": "npm --workspace=server run dev",
+    "dev:client": "npm --workspace=client run dev",
+    "start": "npm --workspace=server run start",
+    "build": "npm --workspace=client run build",
+    "test": "npm --workspace=server run test",
+    "seed": "npm --workspace=server run seed"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
