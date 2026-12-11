@@ -56,13 +56,17 @@ export default function AdminPickups() {
   const handleAssign = async (e) => {
     e.preventDefault();
     if (!assignModal) return;
-    await api.patch(`/pickups/${assignModal._id}/assign`, {
-      assignedWorker: selectedWorker,
-      assignedVehicle: selectedVehicle || undefined,
-    });
-    toast.success('Worker & vehicle assigned');
-    setAssignModal(null);
-    loadPickups();
+    try {
+      await api.patch(`/pickups/${assignModal._id}/assign`, {
+        assignedWorker: selectedWorker,
+        assignedVehicle: selectedVehicle || undefined,
+      });
+      toast.success('Worker & vehicle assigned');
+      setAssignModal(null);
+      loadPickups();
+    } catch {
+      // handled by axios interceptor
+    }
   };
 
   return (

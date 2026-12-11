@@ -1,11 +1,28 @@
 import { useEffect, useState } from 'react';
-import { MapContainer, TileLayer, Marker, Polyline, useMapEvents } from 'react-leaflet';
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  Polyline,
+  useMap,
+  useMapEvents,
+} from 'react-leaflet';
 import { Plus, Trash2, Route as RouteIcon } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { PageHeader } from '../../components/UI/PageHeader';
 import { StatusBadge } from '../../components/UI/StatusBadge';
 import { BHOPAL_CENTER, createPinIcon, toLatLng } from '../../components/Map/MapIcons';
 import api from '../../services/api';
+
+function SyncRouteCenter({ center }) {
+  const map = useMap();
+  useEffect(() => {
+    if (Array.isArray(center) && center.length === 2) {
+      map.setView(center);
+    }
+  }, [center, map]);
+  return null;
+}
 
 function RouteClickCapture({ onAddStop }) {
   useMapEvents({
@@ -93,6 +110,8 @@ export default function AdminRoutes() {
       setName('');
       setStops([]);
       loadAll();
+    } catch {
+      // handled by axios interceptor
     } finally {
       setSaving(false);
     }
@@ -136,6 +155,7 @@ export default function AdminRoutes() {
                 attribution="&copy; OpenStreetMap contributors"
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               />
+              <SyncRouteCenter center={center} />
               <RouteClickCapture onAddStop={addStop} />
               {stops.length >= 2 && (
                 <Polyline

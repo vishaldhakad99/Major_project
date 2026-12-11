@@ -37,12 +37,16 @@ export default function AdminDumps() {
   const handleAssign = async (e) => {
     e.preventDefault();
     if (!assignTarget) return;
-    await api.patch(`/dumps/${assignTarget._id}/assign`, {
-      assignedWorker: workerId,
-    });
-    toast.success('Clearance worker assigned');
-    setAssignTarget(null);
-    loadData();
+    try {
+      await api.patch(`/dumps/${assignTarget._id}/assign`, {
+        assignedWorker: workerId,
+      });
+      toast.success('Clearance worker assigned');
+      setAssignTarget(null);
+      loadData();
+    } catch {
+      // handled by axios interceptor
+    }
   };
 
   return (
