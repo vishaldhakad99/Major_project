@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import mongoose from 'mongoose';
 import { body } from 'express-validator';
 import { DumpReport } from '../models/DumpReport.js';
 import { User } from '../models/User.js';
@@ -36,8 +37,8 @@ router.post(
   async (req, res, next) => {
     try {
       const wardId = req.body.ward || req.user.ward?._id || req.user.ward;
-      if (!wardId) {
-        return res.status(400).json({ message: 'Ward is required' });
+      if (!wardId || !mongoose.Types.ObjectId.isValid(String(wardId))) {
+        return res.status(400).json({ message: 'Valid ward is required' });
       }
 
       const photoBefore = req.file
