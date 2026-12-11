@@ -53,6 +53,8 @@ export default function ReportDump() {
       });
       toast.success('Dump hotspot reported! +30 Eco-Points once cleared.');
       navigate('/dashboard/dumps');
+    } catch {
+      // handled by interceptor
     } finally {
       setSubmitting(false);
     }

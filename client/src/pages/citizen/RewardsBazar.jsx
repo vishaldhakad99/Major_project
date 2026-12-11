@@ -46,6 +46,8 @@ export default function RewardsBazar() {
       await refreshBalance();
       await loadData();
       toast.success('Coupon issued! Check your code.');
+    } catch {
+      // handled by interceptor
     } finally {
       setRedeemingId(null);
     }

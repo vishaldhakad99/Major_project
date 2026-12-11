@@ -40,6 +40,8 @@ export default function PickupDetail() {
       const res = await api.patch(`/pickups/${id}/cancel`);
       setPickup(res.data.pickup);
       toast.success('Pickup request cancelled');
+    } catch {
+      // handled by interceptor
     } finally {
       setBusy(false);
     }
@@ -61,6 +63,8 @@ export default function PickupDetail() {
           ? `Thank you! +${res.data.bonusAwarded} Eco-Points credited.`
           : 'Feedback submitted!'
       );
+    } catch {
+      // handled by interceptor
     } finally {
       setBusy(false);
     }
