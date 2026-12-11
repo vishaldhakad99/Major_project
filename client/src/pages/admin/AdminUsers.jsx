@@ -22,9 +22,13 @@ export default function AdminUsers() {
   }, [role]);
 
   const updateUser = async (id, patch) => {
-    await api.patch(`/admin/users/${id}`, patch);
-    toast.success('User account updated');
-    loadUsers();
+    try {
+      await api.patch(`/admin/users/${id}`, patch);
+      toast.success('User account updated');
+      loadUsers();
+    } catch {
+      // handled by axios interceptor
+    }
   };
 
   return (

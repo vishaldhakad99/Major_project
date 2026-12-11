@@ -41,21 +41,29 @@ export default function AdminVehicles() {
 
   const handleCreate = async (e) => {
     e.preventDefault();
-    const wObj = wards.find((w) => w._id === form.ward);
-    await api.post('/vehicles', {
-      ...form,
-      currentLocation: wObj?.center,
-    });
-    toast.success('Vehicle added to Bhopal fleet');
-    setOpen(false);
-    setForm((f) => ({ ...f, regNumber: '' }));
-    loadData();
+    try {
+      const wObj = wards.find((w) => w._id === form.ward);
+      await api.post('/vehicles', {
+        ...form,
+        currentLocation: wObj?.center,
+      });
+      toast.success('Vehicle added to Bhopal fleet');
+      setOpen(false);
+      setForm((f) => ({ ...f, regNumber: '' }));
+      loadData();
+    } catch {
+      // handled by axios interceptor
+    }
   };
 
   const handleStatusChange = async (id, status) => {
-    await api.patch(`/vehicles/${id}`, { status });
-    toast.success('Vehicle status updated');
-    loadData();
+    try {
+      await api.patch(`/vehicles/${id}`, { status });
+      toast.success('Vehicle status updated');
+      loadData();
+    } catch {
+      // handled by axios interceptor
+    }
   };
 
   return (

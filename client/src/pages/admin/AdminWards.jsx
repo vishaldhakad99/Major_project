@@ -27,17 +27,21 @@ export default function AdminWards() {
 
   const handleCreate = async (e) => {
     e.preventDefault();
-    await api.post('/wards', form);
-    toast.success('Bhopal ward added');
-    setOpen(false);
-    setForm({
-      name: '',
-      code: '',
-      population: 35000,
-      description: '',
-      center: { type: 'Point', coordinates: [77.4126, 23.2599] },
-    });
-    loadWards();
+    try {
+      await api.post('/wards', form);
+      toast.success('Bhopal ward added');
+      setOpen(false);
+      setForm({
+        name: '',
+        code: '',
+        population: 35000,
+        description: '',
+        center: { type: 'Point', coordinates: [77.4126, 23.2599] },
+      });
+      loadWards();
+    } catch {
+      // handled by axios interceptor
+    }
   };
 
   return (
