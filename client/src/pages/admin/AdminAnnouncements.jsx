@@ -28,22 +28,30 @@ export default function AdminAnnouncements() {
 
   const handlePublish = async (e) => {
     e.preventDefault();
-    await api.post('/announcements', {
-      title,
-      body,
-      ward: ward || null,
-      priority,
-    });
-    toast.success('Announcement broadcast sent');
-    setTitle('');
-    setBody('');
-    loadData();
+    try {
+      await api.post('/announcements', {
+        title,
+        body,
+        ward: ward || null,
+        priority,
+      });
+      toast.success('Announcement broadcast sent');
+      setTitle('');
+      setBody('');
+      loadData();
+    } catch {
+      // handled by axios interceptor
+    }
   };
 
   const handleDelete = async (id) => {
-    await api.delete(`/announcements/${id}`);
-    toast.success('Announcement removed');
-    loadData();
+    try {
+      await api.delete(`/announcements/${id}`);
+      toast.success('Announcement removed');
+      loadData();
+    } catch {
+      // handled by axios interceptor
+    }
   };
 
   return (

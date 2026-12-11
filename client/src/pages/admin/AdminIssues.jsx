@@ -22,10 +22,14 @@ export default function AdminIssues() {
   const handleUpdate = async (e) => {
     e.preventDefault();
     if (!selected) return;
-    await api.patch(`/issues/${selected._id}`, { status, adminNotes });
-    toast.success('Field issue updated');
-    setSelected(null);
-    loadIssues();
+    try {
+      await api.patch(`/issues/${selected._id}`, { status, adminNotes });
+      toast.success('Field issue updated');
+      setSelected(null);
+      loadIssues();
+    } catch {
+      // handled by axios interceptor
+    }
   };
 
   return (

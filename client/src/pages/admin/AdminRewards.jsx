@@ -35,30 +35,42 @@ export default function AdminRewards() {
 
   const handleCreate = async (e) => {
     e.preventDefault();
-    await api.post('/rewards', form);
-    toast.success('Reward item added');
-    setOpen(false);
-    setForm({
-      title: '',
-      description: '',
-      category: 'utilities',
-      pointsCost: 100,
-      stock: 50,
-      partnerName: '',
-    });
-    loadData();
+    try {
+      await api.post('/rewards', form);
+      toast.success('Reward item added');
+      setOpen(false);
+      setForm({
+        title: '',
+        description: '',
+        category: 'utilities',
+        pointsCost: 100,
+        stock: 50,
+        partnerName: '',
+      });
+      loadData();
+    } catch {
+      // handled by axios interceptor
+    }
   };
 
   const toggleActive = async (r) => {
-    await api.patch(`/rewards/${r._id}`, { isActive: !r.isActive });
-    toast.success('Reward visibility updated');
-    loadData();
+    try {
+      await api.patch(`/rewards/${r._id}`, { isActive: !r.isActive });
+      toast.success('Reward visibility updated');
+      loadData();
+    } catch {
+      // handled by axios interceptor
+    }
   };
 
   const fulfillCoupon = async (id) => {
-    await api.patch(`/rewards/redemptions/${id}/fulfill`, { status: 'fulfilled' });
-    toast.success('Coupon marked fulfilled');
-    loadData();
+    try {
+      await api.patch(`/rewards/redemptions/${id}/fulfill`, { status: 'fulfilled' });
+      toast.success('Coupon marked fulfilled');
+      loadData();
+    } catch {
+      // handled by axios interceptor
+    }
   };
 
   return (
