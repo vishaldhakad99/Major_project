@@ -85,15 +85,46 @@ export async function seedIfEmpty() {
   if (seedPromise) return seedPromise;
 
   seedPromise = (async () => {
-    const wardCount = await Ward.countDocuments();
-    const userCount = await User.countDocuments();
-    if (wardCount > 0 && userCount > 0) {
+    // Drop legacy non-schema unique indexes (e.g. stale `mobile_1` from shared test DBs)
+    try {
+      const indexes = await User.collection.indexes();
+      for (const idx of indexes) {
+        if (
+          idx.unique &&
+          idx.name !== '_id_' &&
+          idx.name !== 'email_1'
+        ) {
+          await User.collection.dropIndex(idx.name).catch(() => {});
+        }
+      }
+    } catch {
+      // Collection does not exist yet
+    }
+
+    const [wardCount, demoCount] = await Promise.all([
+      Ward.countDocuments(),
+      User.countDocuments({
+        email: {
+          $in: [
+            'admin@kachrabazar.in',
+            'worker1@kachrabazar.in',
+            'citizen@kachrabazar.in',
+          ],
+        },
+      }),
+    ]);
+
+    if (wardCount > 0 && demoCount === 3) {
       return { seeded: false };
     }
 
-    // Clear partial state if only one collection was empty
-    if (wardCount === 0) {
-      await Ward.insertMany(BHOPAL_WARDS);
+    // Ensure Bhopal pilot wards exist
+    for (const wardData of BHOPAL_WARDS) {
+      await Ward.updateOne(
+        { code: wardData.code },
+        { $setOnInsert: wardData },
+        { upsert: true }
+      );
     }
     const wards = await Ward.find().sort({ code: 1 });
     const wardMap = Object.fromEntries(wards.map((w) => [w.code, w]));
@@ -109,85 +140,92 @@ export async function seedIfEmpty() {
 
     const passwordHash = await bcrypt.hash('Demo@1234', 10);
 
-    let users = await User.find();
-    if (users.length === 0) {
-      users = await User.insertMany([
-        {
-          name: 'Rajesh Sharma',
-          email: 'admin@kachrabazar.in',
-          phone: '9826011001',
-          passwordHash,
-          role: 'admin',
-          ward: wTT._id,
-          address: 'BMC Smart City Command Cell, Mata Mandir, Bhopal',
-          ecoBalance: 0,
-          lifetimePoints: 0,
-          streakCount: 0,
-        },
-        {
-          name: 'Ramesh Verma',
-          email: 'worker1@kachrabazar.in',
-          phone: '9826022001',
-          passwordHash,
-          role: 'worker',
-          ward: wArera._id,
-          address: 'BMC Ward 45 Depot, Bittan Market, Bhopal',
-        },
-        {
-          name: 'Suresh Yadav',
-          email: 'worker2@kachrabazar.in',
-          phone: '9826022002',
-          passwordHash,
-          role: 'worker',
-          ward: wMP._id,
-          address: 'BMC Zone II Transfer Station, MP Nagar, Bhopal',
-        },
-        {
-          name: 'Mahesh Patel',
-          email: 'worker3@kachrabazar.in',
-          phone: '9826022003',
-          passwordHash,
-          role: 'worker',
-          ward: wKolar._id,
-          address: 'BMC Kolar Sector Depot, Bhopal',
-        },
-        {
-          name: 'Ananya Tiwari',
-          email: 'citizen@kachrabazar.in',
-          phone: '9826033001',
-          passwordHash,
-          role: 'citizen',
-          ward: wArera._id,
-          address: 'E-4/112 Arera Colony, Near 10 No. Market, Bhopal',
-          ecoBalance: 185,
-          lifetimePoints: 265,
-          streakCount: 7,
-        },
-        {
-          name: 'Vikram Deshmukh',
-          email: 'vikram@kachrabazar.in',
-          phone: '9826033002',
-          passwordHash,
-          role: 'citizen',
-          ward: wMP._id,
-          address: 'Plot 28, Zone-II MP Nagar, Bhopal',
-          ecoBalance: 140,
-          lifetimePoints: 140,
-          streakCount: 4,
-        },
-        {
-          name: 'Farha Siddiqui',
-          email: 'farha@kachrabazar.in',
-          phone: '9826033003',
-          passwordHash,
-          role: 'citizen',
-          ward: wOld._id,
-          address: '14 Moti Masjid Lane, Chowk Bazaar, Bhopal',
-          ecoBalance: 95,
-          lifetimePoints: 95,
-          streakCount: 3,
-        },
-      ]);
+    const seedUsersSpec = [
+      {
+        name: 'Rajesh Sharma',
+        email: 'admin@kachrabazar.in',
+        phone: '9826011001',
+        passwordHash,
+        role: 'admin',
+        ward: wTT._id,
+        address: 'BMC Smart City Command Cell, Mata Mandir, Bhopal',
+        ecoBalance: 0,
+        lifetimePoints: 0,
+        streakCount: 0,
+      },
+      {
+        name: 'Ramesh Verma',
+        email: 'worker1@kachrabazar.in',
+        phone: '9826022001',
+        passwordHash,
+        role: 'worker',
+        ward: wArera._id,
+        address: 'BMC Ward 45 Depot, Bittan Market, Bhopal',
+      },
+      {
+        name: 'Suresh Yadav',
+        email: 'worker2@kachrabazar.in',
+        phone: '9826022002',
+        passwordHash,
+        role: 'worker',
+        ward: wMP._id,
+        address: 'BMC Zone II Transfer Station, MP Nagar, Bhopal',
+      },
+      {
+        name: 'Mahesh Patel',
+        email: 'worker3@kachrabazar.in',
+        phone: '9826022003',
+        passwordHash,
+        role: 'worker',
+        ward: wKolar._id,
+        address: 'BMC Kolar Sector Depot, Bhopal',
+      },
+      {
+        name: 'Ananya Tiwari',
+        email: 'citizen@kachrabazar.in',
+        phone: '9826033001',
+        passwordHash,
+        role: 'citizen',
+        ward: wArera._id,
+        address: 'E-4/112 Arera Colony, Near 10 No. Market, Bhopal',
+        ecoBalance: 185,
+        lifetimePoints: 265,
+        streakCount: 7,
+      },
+      {
+        name: 'Vikram Deshmukh',
+        email: 'vikram@kachrabazar.in',
+        phone: '9826033002',
+        passwordHash,
+        role: 'citizen',
+        ward: wMP._id,
+        address: 'Plot 28, Zone-II MP Nagar, Bhopal',
+        ecoBalance: 140,
+        lifetimePoints: 140,
+        streakCount: 4,
+      },
+      {
+        name: 'Farha Siddiqui',
+        email: 'farha@kachrabazar.in',
+        phone: '9826033003',
+        passwordHash,
+        role: 'citizen',
+        ward: wOld._id,
+        address: '14 Moti Masjid Lane, Chowk Bazaar, Bhopal',
+        ecoBalance: 95,
+        lifetimePoints: 95,
+        streakCount: 3,
+      },
+    ];
+
+    const users = [];
+    for (const userSpec of seedUsersSpec) {
+      const doc = await User.findOneAndUpdate(
+        { email: userSpec.email },
+        { $setOnInsert: userSpec },
+        { upsert: true, new: true }
+      );
+      users.push(doc);
     }
 
     const byEmail = Object.fromEntries(users.map((u) => [u.email, u]));
@@ -198,6 +236,11 @@ export async function seedIfEmpty() {
     const citizen1 = byEmail['citizen@kachrabazar.in'] || users[4];
     const citizen2 = byEmail['vikram@kachrabazar.in'] || users[5];
     const citizen3 = byEmail['farha@kachrabazar.in'] || users[6];
+
+    const existingVehicles = await Vehicle.countDocuments();
+    if (existingVehicles > 0) {
+      return { seeded: true };
+    }
 
     const vehicles = await Vehicle.insertMany([
       {

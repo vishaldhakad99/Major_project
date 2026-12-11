@@ -19,8 +19,10 @@ export async function connectDB(uri = env.mongodbUri) {
 
   if (!cached.promise) {
     mongoose.set('strictQuery', true);
+    const hasExplicitDb = /mongodb(?:\+srv)?:\/\/[^/]+\/[^/?]+/.test(uri);
     cached.promise = mongoose
       .connect(uri, {
+        ...(hasExplicitDb ? {} : { dbName: 'kachara_bazar' }),
         maxPoolSize: 10,
         serverSelectionTimeoutMS: 8000,
       })
