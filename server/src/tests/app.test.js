@@ -241,4 +241,44 @@ describe('Kachara Bazar API Integration Suite', () => {
     });
     expect(txCount).toBeGreaterThan(0);
   });
+
+  test('Invalid ObjectIds return 400 and pickup cancellation enforces ownership', async () => {
+    const invalidRes = await request(app)
+      .get('/api/pickups/not-a-valid-object-id')
+      .set('Authorization', `Bearer ${citizenToken}`);
+    expect(invalidRes.status).toBe(400);
+
+    const badWardRes = await request(app)
+      .post('/api/pickups')
+      .set('Authorization', `Bearer ${citizenToken}`)
+      .send({
+        wasteType: 'dry',
+        ward: 'invalid-ward',
+        address: 'E-2/18 Arera Colony, Bhopal',
+        slot: '07:00 AM - 09:00 AM',
+      });
+    expect(badWardRes.status).toBe(400);
+
+    const created = await request(app)
+      .post('/api/pickups')
+      .set('Authorization', `Bearer ${citizenToken}`)
+      .send({
+        wasteType: 'dry',
+        ward: wardId,
+        address: 'E-2/18 Arera Colony, Bhopal',
+        slot: '07:00 AM - 09:00 AM',
+      });
+    expect(created.status).toBe(201);
+
+    const cancelForbidden = await request(app)
+      .patch(`/api/pickups/${created.body.pickup._id}/cancel`)
+      .set('Authorization', `Bearer ${workerToken}`);
+    expect(cancelForbidden.status).toBe(403);
+
+    const cancelOk = await request(app)
+      .patch(`/api/pickups/${created.body.pickup._id}/cancel`)
+      .set('Authorization', `Bearer ${citizenToken}`);
+    expect(cancelOk.status).toBe(200);
+    expect(cancelOk.body.pickup.status).toBe('cancelled');
+  });
 });

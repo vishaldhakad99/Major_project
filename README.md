@@ -7,29 +7,37 @@ Built for the **Bhopal Municipal Corporation (BMC)** 8-ward pilot across Arera C
 - `server/` — Node.js (ESM), Express.js, Mongoose (GeoJSON `2dsphere` + TTL telemetry), Socket.io, Helmet, Express Rate Limit, Express Validator, Jest + Supertest
 - `api/` — Serverless Vercel entrypoint (`api/index.js`, `api/[...path].js`) backed by cached `connectDB()` + `seedIfEmpty()`
 
-## Quick Start
+## Quick Start (VS Code)
 
 1. Configure environment variables from `.env.example` in `server/` and `client/`:
-   ```bash
-   cp server/.env.example server/.env
-   cp client/.env.example client/.env
+   ```powershell
+   Copy-Item server\.env.example server\.env
+   Copy-Item client\.env.example client\.env
    ```
+   Update `MONGODB_URI` in `server/.env` with your local MongoDB or Atlas URI (include `/kachara_bazar` database path, e.g. `mongodb+srv://.../kachara_bazar?retryWrites=true&w=majority`).
 2. Install all workspace dependencies:
-   ```bash
+   ```powershell
    npm install
    ```
 3. Run development servers (`API` on `:5000`, `WEB` on `:5173`):
-   ```bash
+   ```powershell
    npm run dev
    ```
 4. Run automated integration tests:
-   ```bash
+   ```powershell
    npm test
    ```
 5. Build production frontend bundle:
-   ```bash
+   ```powershell
    npm run build
    ```
+
+## Troubleshooting
+- **`EADDRINUSE: port 5000`**: Stop any leftover Node process on port 5000 before starting `npm run dev`:
+  ```powershell
+  Get-NetTCPConnection -LocalPort 5000 -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+  ```
+- **Vercel Deployment**: Keep **Root Directory** as repository root (`./`) so `vercel.json` builds `client/dist` and bundles `api/` + `server/`. Set `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, and `CLIENT_ORIGIN` in Vercel Environment Variables.
 
 ## Demo Accounts (`Demo@1234`)
 - **Admin**: `admin@kachrabazar.in`
