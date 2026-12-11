@@ -1,4 +1,12 @@
-import { MapContainer, TileLayer, Marker, Popup, Polyline } from 'react-leaflet';
+import { Fragment, useEffect } from 'react';
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  Popup,
+  Polyline,
+  useMap,
+} from 'react-leaflet';
 import {
   BHOPAL_CENTER,
   createPinIcon,
@@ -6,6 +14,16 @@ import {
   toLatLng,
 } from './MapIcons';
 import { StatusBadge } from '../UI/StatusBadge';
+
+function SyncMapCenter({ center }) {
+  const map = useMap();
+  useEffect(() => {
+    if (Array.isArray(center) && center.length === 2) {
+      map.setView(center);
+    }
+  }, [center, map]);
+  return null;
+}
 
 export function LiveFleetMap({
   vehicles = [],
@@ -30,12 +48,13 @@ export function LiveFleetMap({
           attribution="&copy; OpenStreetMap contributors"
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
+        <SyncMapCenter center={center} />
 
         {/* Route polylines & stop pins */}
         {routes.map((route) => {
           const pts = (route.stops || []).map((s) => toLatLng(s.location));
           return (
-            <div key={route._id}>
+            <Fragment key={route._id}>
               {pts.length >= 2 && (
                 <Polyline
                   positions={pts}
@@ -71,7 +90,7 @@ export function LiveFleetMap({
                   </Marker>
                 );
               })}
-            </div>
+            </Fragment>
           );
         })}
 

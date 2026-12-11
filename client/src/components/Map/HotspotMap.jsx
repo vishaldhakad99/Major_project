@@ -1,8 +1,24 @@
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { useEffect } from 'react';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import { BHOPAL_CENTER, createPinIcon, toLatLng } from './MapIcons';
 import { StatusBadge } from '../UI/StatusBadge';
 
-export function HotspotMap({ dumps = [], height = '400px', center = BHOPAL_CENTER, zoom = 12 }) {
+function SyncMapCenter({ center }) {
+  const map = useMap();
+  useEffect(() => {
+    if (Array.isArray(center) && center.length === 2) {
+      map.setView(center);
+    }
+  }, [center, map]);
+  return null;
+}
+
+export function HotspotMap({
+  dumps = [],
+  height = '400px',
+  center = BHOPAL_CENTER,
+  zoom = 12,
+}) {
   const getColor = (status) => {
     if (status === 'cleared') return '#15803D';
     if (status === 'assigned') return '#D97706';
@@ -24,6 +40,7 @@ export function HotspotMap({ dumps = [], height = '400px', center = BHOPAL_CENTE
           attribution="&copy; OpenStreetMap contributors"
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
+        <SyncMapCenter center={center} />
         {dumps.map((d) => {
           const pos = toLatLng(d.location);
           return (
