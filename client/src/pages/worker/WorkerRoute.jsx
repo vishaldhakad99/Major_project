@@ -42,6 +42,8 @@ export default function WorkerRoute() {
       await api.patch(`/routes/${routeId}/start`);
       toast.success('Route started! Live telemetry active.');
       await loadData();
+    } catch {
+      // handled by interceptor
     } finally {
       setBusy(false);
     }
@@ -53,6 +55,8 @@ export default function WorkerRoute() {
       await api.patch(`/routes/${routeId}/stops/${stopId}`, { status });
       toast.success(`Stop marked ${status}`);
       await loadData();
+    } catch {
+      // handled by interceptor
     } finally {
       setBusy(false);
     }
@@ -76,6 +80,8 @@ export default function WorkerRoute() {
       setVerifyTarget(null);
       setVerifyPhoto(null);
       await loadData();
+    } catch {
+      // handled by interceptor
     } finally {
       setBusy(false);
     }

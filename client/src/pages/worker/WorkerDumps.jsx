@@ -45,6 +45,8 @@ export default function WorkerDumps() {
       setNotes('');
       setPhotoAfter(null);
       loadDumps();
+    } catch {
+      // handled by interceptor
     } finally {
       setBusy(false);
     }

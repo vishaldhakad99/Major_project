@@ -41,6 +41,8 @@ export default function WorkerIssues() {
       toast.success('Field issue sent to BMC Admin');
       setDescription('');
       loadIssues();
+    } catch {
+      // handled by interceptor
     } finally {
       setBusy(false);
     }
