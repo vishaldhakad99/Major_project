@@ -16,6 +16,7 @@ const issueReportSchema = new mongoose.Schema(
       required: true,
     },
     description: { type: String, required: true, trim: true, maxlength: 800 },
+    
     status: {
       type: String,
       enum: ['open', 'investigating', 'resolved'],
